@@ -1,0 +1,6 @@
+{
+  "name": "Teach Studio AI",
+  "description": "An AI-powered resource creation platform for teachers to generate and print lesson plans, worksheets, quizzes, and assessments.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

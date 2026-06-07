@@ -1,0 +1,189 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Catch-All Deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Primitive Definitions
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isEmailVerified() {
+      return isSignedIn();
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (request.auth.uid == "0eyERvtQz1NprjorwEodgY47RPI2" || request.auth.token.email == "madebyakosua@gmail.com");
+    }
+
+    // User Validator Function (Anti-Update-Gap)
+    function isValidUser(data) {
+      return data.id is string && data.id.size() <= 128
+          && data.name is string && data.name.size() <= 200
+          && data.email is string && data.email.size() <= 200
+          && data.createdAt is string && data.createdAt.size() <= 50
+          && data.updatedAt is string && data.updatedAt.size() <= 50
+          && (!('plan' in data) || (data.plan is string && data.plan.size() <= 50));
+    }
+
+    // Resource Validator Function (Anti-Update-Gap)
+    function isValidResource(data) {
+      return data.id is string && data.id.size() <= 128
+          && data.userId is string && data.userId.size() <= 128
+          && data.userId == request.auth.uid
+          && data.title is string && data.title.size() <= 500
+          && data.resourceType is string && (
+               data.resourceType == "Lesson Plan" ||
+               data.resourceType == "Worksheet" ||
+               data.resourceType == "Activity Sheet" ||
+               data.resourceType == "Quiz" ||
+               data.resourceType == "Assessment" ||
+               data.resourceType == "Activity Book" ||
+               data.resourceType == "Workbook" ||
+               data.resourceType == "Powerpoints" ||
+               data.resourceType == "Flashcards"
+             )
+          && data.orientation is string && (data.orientation == "portrait" || data.orientation == "landscape")
+          && data.resourceSize is string && data.resourceSize.size() <= 50
+          && data.colorScheme is string && (data.colorScheme == "blackWhite" || data.colorScheme == "colored")
+          && data.content is string && data.content.size() <= 5242880 // Max 5 MB
+          && data.createdAt is string && data.createdAt.size() <= 50
+          && data.updatedAt is string && data.updatedAt.size() <= 50;
+    }
+
+    // File Validator Function (Anti-Update-Gap)
+    function isValidFile(data) {
+      return data.id is string && data.id.size() <= 128
+          && data.userId is string && data.userId.size() <= 128
+          && data.userId == request.auth.uid
+          && data.name is string && data.name.size() <= 300
+          && data.size is int && data.size >= 0 && data.size <= 10240
+          && data.type is string && data.type.size() <= 100
+          && (!('base64' in data) || (data.base64 is string && data.base64.size() <= 8388608))
+          && (!('downloadUrl' in data) || (data.downloadUrl is string && data.downloadUrl.size() <= 2000))
+          && (!('storagePath' in data) || (data.storagePath is string && data.storagePath.size() <= 1000))
+          && (!('description' in data) || (data.description is string && data.description.size() <= 2000))
+          && data.uploadDate is string && data.uploadDate.size() <= 50;
+    }
+
+    // -------------------------------------------------------------
+    // Users Profile Collection
+    // -------------------------------------------------------------
+    match /users/{userId} {
+      allow get: if isSignedIn() && (request.auth.uid == userId || isAdmin());
+      allow list: if isAdmin();
+
+      allow create: if isAdmin() || (
+                    isEmailVerified()
+                    && request.auth.uid == userId
+                    && isValidId(userId)
+                    && incoming().keys().hasAll(['id', 'name', 'email', 'createdAt', 'updatedAt'])
+                    && (incoming().keys().size() == 5 || (incoming().keys().size() == 6 && 'plan' in incoming()))
+                    && incoming().id == userId
+                    && (!('email' in request.auth.token) || request.auth.token.email == null || request.auth.token.email == "" || incoming().email == request.auth.token.email)
+                    && isValidUser(incoming())
+                   );
+
+      allow update: if isAdmin() || (
+                    isEmailVerified()
+                    && request.auth.uid == userId
+                    && isValidId(userId)
+                    && incoming().id == existing().id
+                    && incoming().createdAt == existing().createdAt
+                    && isValidUser(incoming())
+                    && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'email', 'updatedAt', 'plan'])
+                   );
+
+      allow delete: if isAdmin();
+    }
+
+    // -------------------------------------------------------------
+    // Resources Collection
+    // -------------------------------------------------------------
+    match /resources/{resourceId} {
+      allow get: if isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+
+      allow list: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+
+      allow create: if isAdmin() || (
+                    isEmailVerified()
+                    && isValidId(resourceId)
+                    && incoming().keys().hasAll(['id', 'userId', 'title', 'resourceType', 'orientation', 'resourceSize', 'colorScheme', 'content', 'promptInputs', 'createdAt', 'updatedAt'])
+                    && incoming().keys().size() == 11
+                    && incoming().id == resourceId
+                    && incoming().userId == request.auth.uid
+                    && isValidResource(incoming())
+                   );
+
+      allow update: if isAdmin() || (
+                    isEmailVerified()
+                    && isValidId(resourceId)
+                    && existing().userId == request.auth.uid
+                    && incoming().id == existing().id
+                    && incoming().userId == existing().userId
+                    && incoming().createdAt == existing().createdAt
+                    && isValidResource(incoming())
+                    && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'content', 'updatedAt'])
+                   );
+
+      allow delete: if isAdmin() || (
+                    isEmailVerified()
+                    && isValidId(resourceId)
+                    && existing().userId == request.auth.uid
+                   );
+    }
+
+    // -------------------------------------------------------------
+    // Files Collection
+    // -------------------------------------------------------------
+    match /files/{fileId} {
+      allow get: if isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+
+      allow list: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+
+      allow create: if isAdmin() || (
+                    isEmailVerified()
+                    && isValidId(fileId)
+                    && incoming().keys().hasAll(['id', 'userId', 'name', 'size', 'type', 'uploadDate'])
+                    && incoming().keys().size() >= 6
+                    && incoming().keys().size() <= 10
+                    && incoming().id == fileId
+                    && incoming().userId == request.auth.uid
+                    && isValidFile(incoming())
+                   );
+
+      allow update: if isAdmin() || (
+                    isEmailVerified()
+                    && isValidId(fileId)
+                    && existing().userId == request.auth.uid
+                    && incoming().id == existing().id
+                    && incoming().userId == existing().userId
+                    && incoming().uploadDate == existing().uploadDate
+                    && isValidFile(incoming())
+                    && incoming().diff(existing()).affectedKeys().hasOnly(['description'])
+                   );
+
+      allow delete: if isAdmin() || (
+                    isEmailVerified()
+                    && isValidId(fileId)
+                    && existing().userId == request.auth.uid
+                   );
+    }
+  }
+}

@@ -1,0 +1,246 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Poppins", "Inter", system-ui, -apple-system, sans-serif;
+  --font-inter: "Inter", sans-serif;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: #FAF8F5 !important; /* Soft warm neutral background */
+  color: #2D3748;
+  -webkit-font-smoothing: antialiased;
+  letter-spacing: -0.011em;
+}
+
+/* ==========================================================
+   WARM COMPANION THEME BRANDING & COLOR UTILITY OVERRIDES
+   ========================================================== */
+
+/* Backgrounds & Canvas Overrides */
+.bg-slate-50, .bg-[#F8FAF8], .bg-slate-[50] {
+  background-color: #FAF8F5 !important; /* Warm Neutral Base */
+}
+
+/* Let's make headers, sidebars and main panels match the soft neutral motif */
+#application-layout-enclosure {
+  background-color: #FAF8F5 !important;
+}
+
+.bg-white {
+  background-color: #FFFFFF !important;
+}
+
+/* Softer dashboard and creator cards */
+.bg-slate-50\/40, .bg-slate-50\/20, .bg-slate-50\/60 {
+  background-color: #FDFCF9 !important;
+}
+
+/* Borders matching creative soft sandstone */
+.border-slate-100, .border-slate-150\/40, .border-slate-150\/50, .border-slate-200\/60, .border-slate-200 {
+  border-color: #EFEBE4 !important;
+}
+
+.border-indigo-100, .border-indigo-100\/50, .border-indigo-100\/60 {
+  border-color: #F8E3C2 !important;
+}
+
+/* Soft Warm Amber / Gentle Coral theme replacements for Indigo elements */
+.text-indigo-600, .text-indigo-650, .text-indigo-700 {
+  color: #C27803 !important; /* Beautiful warm amber-gold representing wisdom & support */
+}
+
+.bg-indigo-50 {
+  background-color: #FDF6EC !important; /* Very soft honey wash */
+}
+
+.bg-indigo-600 {
+  background-color: #D97706 !important; /* Creative warm honey yellow/amber */
+  color: #FFFFFF !important;
+}
+
+.bg-indigo-600:hover {
+  background-color: #B45309 !important; /* Rich golden molasses hover state */
+}
+
+/* Soft sage/green replacements */
+.bg-emerald-50 {
+  background-color: #F1F7F4 !important; /* Sage green wash */
+}
+
+.text-emerald-700 {
+  color: #2F6C54 !important; /* Softer organic pine green */
+}
+
+.border-emerald-100 {
+  border-color: #E2ECE7 !important;
+}
+
+/* Soft lavender/violet accents */
+.bg-violet-50 {
+  background-color: #F7F5FA !important;
+}
+
+.text-violet-700 {
+  color: #5D4984 !important;
+}
+
+.border-violet-100 {
+  border-color: #EBE5F1 !important;
+}
+
+/* Pure, highly legible typography shades */
+.text-slate-900 {
+  color: #252321 !important; /* Deep charcoal clay, softer on the eyes */
+  font-family: "Poppins", sans-serif;
+  font-weight: 700;
+}
+
+.text-slate-800 {
+  color: #383533 !important;
+  font-family: "Poppins", sans-serif;
+}
+
+.text-slate-750, .text-slate-700 {
+  color: #4A4643 !important;
+}
+
+.text-slate-500, .text-slate-450 {
+  color: #706963 !important;
+}
+
+.text-slate-400 {
+  color: #928B83 !important;
+}
+
+/* Custom rounded shapes and soft ambient depth */
+.rounded-3xl, .rounded-\[28px\], .rounded-\[32px\] {
+  border-radius: 1.5rem !important; /* Warm soft squircle appearance */
+}
+
+.rounded-2xl {
+  border-radius: 1rem !important;
+}
+
+.rounded-xl {
+  border-radius: 0.75rem !important;
+}
+
+/* Overriding shadow setups for organic soft elevation */
+.shadow-md {
+  box-shadow: 0 10px 30px -10px rgba(112, 105, 99, 0.08) !important;
+}
+
+.shadow-[0_2px_12px_-4px_rgba(0,0,0,0.02)], .shadow-2xs, .shadow-xs {
+  box-shadow: 0 4px 20px -5px rgba(112, 105, 99, 0.04) !important;
+}
+
+/* Base scrollbar customization for clean professional lists */
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #EFEBE4;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #D5CFC7;
+}
+
+/* Print Specific Utility Classes */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  
+  #printable-document, #printable-document * {
+    visibility: visible;
+  }
+  
+  #printable-document {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100% !important;
+    height: auto !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+    background-color: white !important;
+  }
+
+  @page {
+    margin: 1.5cm;
+    size: auto;
+  }
+
+  .print-landscape {
+    page-break-inside: avoid;
+  }
+  
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .page-break {
+    page-break-before: always;
+  }
+}
+
+/* Custom illustration and design classes for worksheets */
+.thick-outline {
+  border: 3.5px solid #252321;
+}
+
+.medium-outline {
+  border: 2px solid #383533;
+}
+
+/* Education visual element highlights */
+.child-grid {
+  background-image: radial-gradient(#E8E2D9 1.5px, transparent 1.5px);
+  background-size: 20px 20px;
+}
+
+.child-lines {
+  background-image: linear-gradient(#E8E2D9 1px, transparent 1px);
+  background-size: 100% 24px;
+}
+
+/* Safety overrides to keep generated content properly constrained and wrapped in boxes */
+.printable-content-editor * {
+  max-width: 100%;
+}
+
+.printable-content-editor p,
+.printable-content-editor div,
+.printable-content-editor span,
+.printable-content-editor h1,
+.printable-content-editor h2,
+.printable-content-editor h3,
+.printable-content-editor h4,
+.printable-content-editor h5,
+.printable-content-editor h6,
+.printable-content-editor table,
+.printable-content-editor td,
+.printable-content-editor th {
+  overflow-wrap: break-word !important;
+  word-break: break-all;
+  word-break: break-word !important;
+}
+
+/* Allow fixed height cards to expand automatically if filled with text content */
+.printable-content-editor div[style*="height:"],
+.printable-content-editor section[style*="height:"],
+.printable-content-editor p[style*="height:"] {
+  height: auto !important;
+  min-height: 100px;
+}

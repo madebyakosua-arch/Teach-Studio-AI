@@ -1,0 +1,158 @@
+{
+  "entities": {
+    "user": {
+      "title": "User Profile",
+      "description": "Profile information of the registered teacher or educator.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "User's unique Firebase Authentication ID (UID)."
+        },
+        "name": {
+          "type": "string",
+          "description": "Full name of the user."
+        },
+        "email": {
+          "type": "string",
+          "description": "Email address of the user."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp indicating when the user profile was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp indicating when the user profile was last updated."
+        },
+        "plan": {
+          "type": "string",
+          "description": "Membership plan standard tier (e.g. Free, Pro Plan)."
+        }
+      },
+      "required": ["id", "name", "email", "createdAt", "updatedAt"]
+    },
+    "resource": {
+      "title": "Educational Resource",
+      "description": "A generated lesson plan, worksheet, activity sheet, quiz, or assessment.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier of the resource."
+        },
+        "userId": {
+          "type": "string",
+          "description": "The creator's unique Firebase Authentication UID."
+        },
+        "title": {
+          "type": "string",
+          "description": "The title of the generated resource."
+        },
+        "resourceType": {
+          "type": "string",
+          "enum": ["Lesson Plan", "Worksheet", "Activity Sheet", "Quiz", "Assessment", "Activity Book", "Workbook", "Powerpoints", "Flashcards"],
+          "description": "The type of generated resource."
+        },
+        "orientation": {
+          "type": "string",
+          "enum": ["portrait", "landscape"],
+          "description": "Page layout orientation of the printable preview."
+        },
+        "resourceSize": {
+          "type": "string",
+          "description": "Paper/resource size."
+        },
+        "colorScheme": {
+          "type": "string",
+          "enum": ["blackWhite", "colored"],
+          "description": "Whether the output is styled for B&W print or full color."
+        },
+        "content": {
+          "type": "string",
+          "description": "The HTML, CSS, or structured string content that displays the resource with realistic line art, margins, and borders."
+        },
+        "promptInputs": {
+          "type": "object",
+          "description": "All parameters inputted by the teacher to govern AI generation."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp indicating when the resource was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp indicating when the resource was last updated."
+        }
+      },
+      "required": ["id", "userId", "title", "resourceType", "orientation", "resourceSize", "colorScheme", "content", "promptInputs", "createdAt", "updatedAt"]
+    },
+    "file": {
+      "title": "Uploaded File",
+      "description": "An uploaded document container with custom curriculum guides, notes, or reference sheets.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier of the file."
+        },
+        "userId": {
+          "type": "string",
+          "description": "The uploader's unique Firebase Authentication UID."
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the file."
+        },
+        "size": {
+          "type": "integer",
+          "description": "The size of the file in KB."
+        },
+        "type": {
+          "type": "string",
+          "description": "The MIME type of the file."
+        },
+        "uploadDate": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp when the file was uploaded."
+        },
+        "base64": {
+          "type": "string",
+          "description": "Base64 coded representation of the document content (may act as fallback or identifier string)."
+        },
+        "description": {
+          "type": "string",
+          "description": "Optional description of what information this document holds."
+        },
+        "downloadUrl": {
+          "type": "string",
+          "description": "The secure Firebase Storage download URL."
+        },
+        "storagePath": {
+          "type": "string",
+          "description": "The exact storage location within the Firebase Storage bucket."
+        }
+      },
+      "required": ["id", "userId", "name", "size", "type", "uploadDate"]
+    }
+  },
+  "firestore": {
+    "users/{userId}": {
+      "schema": "user",
+      "description": "User profiles indexed by Auth UID."
+    },
+    "resources/{resourceId}": {
+      "schema": "resource",
+      "description": "Educational resource documents indexed by resource ID."
+    },
+    "files/{fileId}": {
+      "schema": "file",
+      "description": "Uploaded reference documents and files indexed by unique file ID."
+    }
+  }
+}
